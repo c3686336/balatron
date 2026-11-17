@@ -159,7 +159,7 @@ static func new_game(seed: int, equipped_items: Array[String] = []) -> State:
 	concealed_tiles.append_array(wall.tiles.slice(0, 13))
 	var drawn_tile: Tile = wall.tiles[13]
 	var draw_tiles: Array[Tile] = []
-	draw_tiles.append_array(wall.tiles.slice(14))
+	draw_tiles.append_array(wall.tiles.slice(14, 14 + 10))
 
 	return State.new(
 		Phase.PLAYING,
