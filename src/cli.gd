@@ -86,21 +86,21 @@ func _print_state(state: GameScript.State) -> void:
 	var hand_sorted = state.concealed_hand.tiles;
 	hand_sorted.sort_custom(Tile.compare)
 	for index: int in range(state.concealed_hand.size()):
-		hand_parts.append("%d:%s" % [index, _tile_text(hand_sorted[index], state)])
+		if hand_sorted[index].value == state.bonus_tile:
+			hand_parts.append("%d:%s*" % [index, hand_sorted[index]])
+		else:
+			hand_parts.append("%d:%s" % [index, hand_sorted[index]])
 	var drawn_index := state.concealed_hand.size()
-	hand_parts.append("%d:%s" % [drawn_index, _tile_text(state.drawn_tile, state)])
+	if state.drawn_tile.value == state.bonus_tile:
+		hand_parts.append("%d:%s*" % [drawn_index, state.drawn_tile])
+	else:
+		hand_parts.append("%d:%s" % [drawn_index, state.drawn_tile])
 	print("Bonus rank: %d | Wall: %d | Discards: %s" % [
 		state.bonus_tile,
 		state.draw_pile.size(),
 		state.discards.values(),
 	])
 	print("Hand: %s" % "  ".join(hand_parts))
-
-
-func _tile_text(tile: Tile, state: GameScript.State) -> String:
-	if tile.value == state.bonus_tile:
-		return "%d*" % tile.value
-	return str(tile.value)
 
 
 func _print_events(events: Array[GameScript.Event]) -> void:
