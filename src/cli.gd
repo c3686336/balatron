@@ -82,25 +82,36 @@ func _parse_action(input: String) -> ActionScript.PlayerAction:
 
 
 func _print_state(state: GameScript.State) -> void:
+	var indices: PackedStringArray = []
+	for index in range(state.concealed_hand.size() + 1):
+		indices.append("%-2s" % index)
+
 	var hand_parts: PackedStringArray = []
+	
 	var hand_sorted = state.concealed_hand.tiles;
 	hand_sorted.sort_custom(Tile.compare)
-	for index: int in range(state.concealed_hand.size()):
-		if hand_sorted[index].value == state.bonus_tile:
-			hand_parts.append("%d:%s*" % [index, hand_sorted[index]])
+
+	for tile: Tile in hand_sorted:
+		if tile.value == state.bonus_tile:
+			hand_parts.append("%s*" % tile)
 		else:
-			hand_parts.append("%d:%s" % [index, hand_sorted[index]])
+			hand_parts.append("%s " % tile)
+
 	var drawn_index := state.concealed_hand.size()
 	if state.drawn_tile.value == state.bonus_tile:
-		hand_parts.append("%d:%s*" % [drawn_index, state.drawn_tile])
+		hand_parts.append("%s*" % state.drawn_tile)
 	else:
-		hand_parts.append("%d:%s" % [drawn_index, state.drawn_tile])
+		hand_parts.append("%s " % state.drawn_tile)
+
 	print("Bonus rank: %d | Wall: %d | Discards: %s" % [
 		state.bonus_tile,
 		state.draw_pile.size(),
 		state.discards.values(),
 	])
-	print("Hand: %s" % "  ".join(hand_parts))
+
+	print("Index: %s" % "  ".join(indices))
+
+	print("Hand:  %s" % "  ".join(hand_parts))
 
 
 func _print_events(events: Array[GameScript.Event]) -> void:
