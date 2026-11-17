@@ -20,3 +20,7 @@ func copy() -> Tile:
 
 func _to_string() -> String:
 	return str(value)
+
+
+static func compare(a: Tile, b: Tile) -> bool:
+	return a.value < b.value

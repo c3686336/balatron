@@ -83,8 +83,10 @@ func _parse_action(input: String) -> ActionScript.PlayerAction:
 
 func _print_state(state: GameScript.State) -> void:
 	var hand_parts: PackedStringArray = []
+	var hand_sorted = state.concealed_hand.tiles;
+	hand_sorted.sort_custom(Tile.compare)
 	for index: int in range(state.concealed_hand.size()):
-		hand_parts.append("%d:%s" % [index, _tile_text(state.concealed_hand.tiles[index], state)])
+		hand_parts.append("%d:%s" % [index, _tile_text(hand_sorted[index], state)])
 	var drawn_index := state.concealed_hand.size()
 	hand_parts.append("%d:%s" % [drawn_index, _tile_text(state.drawn_tile, state)])
 	print("Bonus rank: %d | Wall: %d | Discards: %s" % [
