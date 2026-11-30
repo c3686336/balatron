@@ -6,21 +6,19 @@ const ItemCatalogScript := preload("res://src/backend/item_catalog.gd")
 const ScoringScript := preload("res://src/backend/scoring.gd")
 
 
-func test_new_game_uses_every_tile_without_a_set_aside_wall() -> void:
+func test_new_game_deals_hand_and_restricted_draw_pile() -> void:
 	var state: GameScript.State = GameScript.new_game(12345)
-	var counts := PackedInt32Array()
-	counts.resize(9)
-	for tile: Tile in state.concealed_hand.tiles:
-		counts[Tile.value_to_index(tile.value)] += 1
-	counts[Tile.value_to_index(state.drawn_tile.value)] += 1
-	for tile: Tile in state.draw_pile.tiles:
-		counts[Tile.value_to_index(tile.value)] += 1
+	var counts := _tile_inventory(state)
+	var total_tiles := 0
+	for count: int in counts:
+		assert_between(count, 0, 4)
+		total_tiles += count
 
 	assert_eq(state.concealed_hand.size(), 13)
-	assert_eq(state.draw_pile.size(), 22)
+	assert_eq(state.draw_pile.size(), 10)
 	assert_eq(state.discards.size(), 0)
 	assert_between(state.bonus_tile, 1, 9)
-	assert_eq(counts, PackedInt32Array([4, 4, 4, 4, 4, 4, 4, 4, 4]))
+	assert_eq(total_tiles, 24)
 
 
 func test_new_game_is_deterministic_for_a_seed() -> void:
@@ -178,8 +176,9 @@ func test_returned_state_does_not_share_mutable_tiles_with_input() -> void:
 
 func test_all_tiles_are_conserved_through_every_draw() -> void:
 	var state: GameScript.State = GameScript.new_game(9876)
+	var initial_inventory := _tile_inventory(state)
 
-	for _draw: int in range(22):
+	for _draw: int in range(10):
 		var result: GameScript.UpdateResult = GameScript.update(
 			state,
 			ActionScript.Discard.new(13),
@@ -187,8 +186,8 @@ func test_all_tiles_are_conserved_through_every_draw() -> void:
 		state = result.state
 
 	assert_true(state.draw_pile.is_empty())
-	assert_eq(state.discards.size(), 22)
-	assert_eq(_tile_inventory(state), PackedInt32Array([4, 4, 4, 4, 4, 4, 4, 4, 4]))
+	assert_eq(state.discards.size(), 10)
+	assert_eq(_tile_inventory(state), initial_inventory)
 
 
 func test_valid_tsumo_scores_exact_bonus_rank_as_exponential_han() -> void:
