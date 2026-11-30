@@ -6,6 +6,9 @@ const HandScript := preload("res://src/backend/hand.gd")
 const ScoringScript := preload("res://src/backend/scoring.gd")
 const ItemCatalogScript := preload("res://src/backend/item_catalog.gd")
 
+const CONCEALED_HAND_SIZE := 13
+const DEFAULT_DRAW_PILE_SIZE := 10
+
 enum Phase {
 	PLAYING,
 	WON,
@@ -146,7 +149,11 @@ class UpdateResult extends RefCounted:
 		events = p_events
 
 
-static func new_game(seed: int, equipped_items: Array[String] = []) -> State:
+static func new_game(
+	seed: int,
+	equipped_items: Array[String] = [],
+	draw_pile_size: int = DEFAULT_DRAW_PILE_SIZE,
+) -> State:
 	if not ItemCatalogScript.loadout_error(equipped_items).is_empty():
 		return null
 	var rng := RandomNumberGenerator.new()
@@ -156,10 +163,14 @@ static func new_game(seed: int, equipped_items: Array[String] = []) -> State:
 	Util.shuffle_with_rng(wall.tiles, rng)
 
 	var concealed_tiles: Array[Tile] = []
-	concealed_tiles.append_array(wall.tiles.slice(0, 13))
-	var drawn_tile: Tile = wall.tiles[13]
+	concealed_tiles.append_array(wall.tiles.slice(0, CONCEALED_HAND_SIZE))
+	var drawn_tile: Tile = wall.tiles[CONCEALED_HAND_SIZE]
+	var max_draw_pile := wall.size() - (CONCEALED_HAND_SIZE + 1)
+	var clamped_draw_pile := clampi(draw_pile_size, 0, max_draw_pile)
 	var draw_tiles: Array[Tile] = []
-	draw_tiles.append_array(wall.tiles.slice(14, 14 + 10))
+	draw_tiles.append_array(
+		wall.tiles.slice(CONCEALED_HAND_SIZE + 1, CONCEALED_HAND_SIZE + 1 + clamped_draw_pile),
+	)
 
 	return State.new(
 		Phase.PLAYING,

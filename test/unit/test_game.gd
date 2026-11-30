@@ -6,19 +6,21 @@ const ItemCatalogScript := preload("res://src/backend/item_catalog.gd")
 const ScoringScript := preload("res://src/backend/scoring.gd")
 
 
-func test_new_game_deals_hand_and_restricted_draw_pile() -> void:
-	var state: GameScript.State = GameScript.new_game(12345)
+func test_new_game_deals_hand_and_restricted_draw_pile(
+	draw_pile_size: int = use_parameters([GameScript.DEFAULT_DRAW_PILE_SIZE, 1, 5, 22]),
+) -> void:
+	var state: GameScript.State = GameScript.new_game(12345, [], draw_pile_size)
 	var counts := _tile_inventory(state)
 	var total_tiles := 0
 	for count: int in counts:
 		assert_between(count, 0, 4)
 		total_tiles += count
 
-	assert_eq(state.concealed_hand.size(), 13)
-	assert_eq(state.draw_pile.size(), 10)
+	assert_eq(state.concealed_hand.size(), GameScript.CONCEALED_HAND_SIZE)
+	assert_eq(state.draw_pile.size(), draw_pile_size)
 	assert_eq(state.discards.size(), 0)
 	assert_between(state.bonus_tile, 1, 9)
-	assert_eq(total_tiles, 24)
+	assert_eq(total_tiles, GameScript.CONCEALED_HAND_SIZE + 1 + draw_pile_size)
 
 
 func test_new_game_is_deterministic_for_a_seed() -> void:
@@ -174,11 +176,14 @@ func test_returned_state_does_not_share_mutable_tiles_with_input() -> void:
 	assert_eq(state.concealed_hand.tiles[0].value, 1)
 
 
-func test_all_tiles_are_conserved_through_every_draw() -> void:
-	var state: GameScript.State = GameScript.new_game(9876)
+func test_all_tiles_are_conserved_through_every_draw(
+	draw_pile_size: int = use_parameters([GameScript.DEFAULT_DRAW_PILE_SIZE, 1, 5, 22]),
+) -> void:
+	var state: GameScript.State = GameScript.new_game(9876, [], draw_pile_size)
 	var initial_inventory := _tile_inventory(state)
+	var initial_draws := state.draw_pile.size()
 
-	for _draw: int in range(10):
+	for _draw: int in range(initial_draws):
 		var result: GameScript.UpdateResult = GameScript.update(
 			state,
 			ActionScript.Discard.new(13),
@@ -186,7 +191,7 @@ func test_all_tiles_are_conserved_through_every_draw() -> void:
 		state = result.state
 
 	assert_true(state.draw_pile.is_empty())
-	assert_eq(state.discards.size(), 10)
+	assert_eq(state.discards.size(), initial_draws)
 	assert_eq(_tile_inventory(state), initial_inventory)
 
 
